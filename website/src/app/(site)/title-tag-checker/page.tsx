@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { TrackedContentLink } from '@/components/TrackedLinks';
 import { StoreCta } from '@/components/StoreCta';
 import { pageMetadata } from '@/lib/site';
 
@@ -100,8 +100,8 @@ export default function TitleTagChecker() {
 
     <section className="tool-guide-next" aria-labelledby="title-next">
       <h2 id="title-next">Check a title on the page you have open</h2>
-      <p>Install SEO Copilot in Chrome and start a scan on the page you want to review. For supported title issues, review an optional AI candidate before copying it into your own editor. If the search summary also needs work, continue with the <Link href="/meta-description-checker/">meta description checker guide</Link>; for other page elements, see the <Link href="/on-page-seo-checker/">on-page SEO checker</Link>.</p>
-      <div className="actions"><StoreCta label="Add to Chrome" /></div>
+      <p>Install SEO Copilot in Chrome and start a scan on the page you want to review. For supported title issues, review an optional AI candidate before copying it into your own editor. If the search summary also needs work, continue with the <TrackedContentLink sourceSection="guide_related" locale="en" href="/meta-description-checker/">meta description checker guide</TrackedContentLink>; for other page elements, see the <TrackedContentLink sourceSection="guide_related" locale="en" href="/on-page-seo-checker/">on-page SEO checker</TrackedContentLink>.</p>
+      <div className="actions"><StoreCta label="Add to Chrome" location="title_tag_checker_cta" /></div>
     </section>
   </div></main>;
 }

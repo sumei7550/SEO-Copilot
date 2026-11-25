@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { TrackedContentLink } from '@/components/TrackedLinks';
 import { StoreCta } from '@/components/StoreCta';
 import { pageMetadata } from '@/lib/site';
 
@@ -114,7 +114,7 @@ export default function OnPageSeoChecker() {
           </dl>
         </article>)}
       </div>
-      <p>For a deeper look at snippet wording, use the <Link href="/title-tag-checker/">title tag checker</Link> or <Link href="/meta-description-checker/">meta description checker</Link>. This checklist focuses on how the signals fit together on one page.</p>
+      <p>For a deeper look at snippet wording, use the <TrackedContentLink sourceSection="guide_related" locale="en" href="/title-tag-checker/">title tag checker</TrackedContentLink> or <TrackedContentLink sourceSection="guide_related" locale="en" href="/meta-description-checker/">meta description checker</TrackedContentLink>. This checklist focuses on how the signals fit together on one page.</p>
     </section>
 
     <section aria-labelledby="case-study">
@@ -135,13 +135,13 @@ export default function OnPageSeoChecker() {
     <section aria-labelledby="use-extension">
       <h2 id="use-extension">Use the extension for the next pass</h2>
       <p>Open a page in Chrome, start a scan, and use the report to focus your manual inspection. For supported missing, short, or long title and meta description issues, you can request optional AI wording candidates, review them, and copy one into your own editor. AI Fix does not repair headings, alt text, canonical links, JSON-LD, or URLs, and SEO Copilot never publishes website changes for you.</p>
-      <p>When several findings need work, follow the <Link href="/seo-audit/">page-level SEO audit workflow</Link> to track each change and recheck it.</p>
+      <p>When several findings need work, follow the <TrackedContentLink sourceSection="guide_related" locale="en" href="/seo-audit/">page-level SEO audit workflow</TrackedContentLink> to track each change and recheck it.</p>
     </section>
 
     <section className="tool-guide-next" aria-labelledby="on-page-next">
       <h2 id="on-page-next">Check your current page in Chrome</h2>
       <p>Install SEO Copilot, open the page you want to review, and start a scan. Use the checklist above to verify each finding before editing your CMS or code.</p>
-      <div className="actions"><StoreCta label="Add to Chrome" /></div>
+      <div className="actions"><StoreCta label="Add to Chrome" location="on_page_seo_checker_cta" /></div>
     </section>
   </div></main>;
 }

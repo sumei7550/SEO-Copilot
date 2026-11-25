@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { TrackedContentLink } from '@/components/TrackedLinks';
 import { StoreCta } from '@/components/StoreCta';
 import { pageMetadata } from '@/lib/site';
 export const metadata: Metadata = pageMetadata('Single Page SEO Checker for Chrome', 'Check one open webpage, see a 0–100 SEO score, and find prioritized page-level issues without running a full-site crawl.', 'seo-checker');
@@ -57,7 +57,7 @@ export default function SeoChecker() {
         <li><strong>Make the change yourself</strong> in your CMS or source code.</li>
         <li><strong>Reload and re-scan</strong> the same page to see whether the finding remains.</li>
       </ol>
-      <p>For the signals the scan can detect, see the <Link href="/on-page-seo-checker/">on-page SEO checker guide</Link>. For a longer verification and recheck process, use the <Link href="/seo-audit/">single-page SEO audit guide</Link>. If the title needs work, the <Link href="/title-tag-checker/">title tag checker guide</Link> covers that issue in detail.</p>
+      <p>For the signals the scan can detect, see the <TrackedContentLink sourceSection="guide_related" locale="en" href="/on-page-seo-checker/">on-page SEO checker guide</TrackedContentLink>. For a longer verification and recheck process, use the <TrackedContentLink sourceSection="guide_related" locale="en" href="/seo-audit/">single-page SEO audit guide</TrackedContentLink>. If the title needs work, the <TrackedContentLink sourceSection="guide_related" locale="en" href="/title-tag-checker/">title tag checker guide</TrackedContentLink> covers that issue in detail.</p>
     </section>
 
     <section aria-labelledby="checker-scope">
@@ -68,7 +68,7 @@ export default function SeoChecker() {
     <section className="tool-guide-next" aria-labelledby="checker-next">
       <h2 id="checker-next">Check the page you have open</h2>
       <p>Install the extension in Chrome, open the page you want to review, and start a scan. Use the report to select a finding worth checking before you change the site.</p>
-      <div className="actions"><StoreCta label="Add to Chrome" /></div>
+      <div className="actions"><StoreCta label="Add to Chrome" location="seo_checker_cta" /></div>
     </section>
   </div></main>;
 }

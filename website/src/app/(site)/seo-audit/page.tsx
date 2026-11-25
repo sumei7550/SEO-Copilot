@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { TrackedContentLink } from '@/components/TrackedLinks';
 import { StoreCta } from '@/components/StoreCta';
 import { pageMetadata } from '@/lib/site';
 
@@ -39,9 +39,9 @@ export default function SeoAudit() {
 
     <section aria-labelledby="audit-related">
       <h2 id="audit-related">Use a focused guide when a finding needs more detail</h2>
-      <p>For a quick interpretation of the report, see the <Link href="/seo-checker/">SEO Checker guide</Link>. The <Link href="/on-page-seo-checker/">On-page SEO Checker guide</Link> explains the supported signals. For a specific wording or markup issue, use the <Link href="/title-tag-checker/">Title Tag Checker</Link> or <Link href="/meta-description-checker/">Meta Description Checker</Link> guide.</p>
+      <p>For a quick interpretation of the report, see the <TrackedContentLink sourceSection="guide_related" locale="en" href="/seo-checker/">SEO Checker guide</TrackedContentLink>. The <TrackedContentLink sourceSection="guide_related" locale="en" href="/on-page-seo-checker/">On-page SEO Checker guide</TrackedContentLink> explains the supported signals. For a specific wording or markup issue, use the <TrackedContentLink sourceSection="guide_related" locale="en" href="/title-tag-checker/">Title Tag Checker</TrackedContentLink> or <TrackedContentLink sourceSection="guide_related" locale="en" href="/meta-description-checker/">Meta Description Checker</TrackedContentLink> guide.</p>
     </section>
 
-    <section className="tool-guide-next" aria-labelledby="audit-next"><h2 id="audit-next">Audit your current page in Chrome</h2><p>Install SEO Copilot, open the page you want to review, and start a scan. Keep your own audit record as you verify findings and make changes.</p><div className="actions"><StoreCta label="Add to Chrome" /></div></section>
+    <section className="tool-guide-next" aria-labelledby="audit-next"><h2 id="audit-next">Audit your current page in Chrome</h2><p>Install SEO Copilot, open the page you want to review, and start a scan. Keep your own audit record as you verify findings and make changes.</p><div className="actions"><StoreCta label="Add to Chrome" location="seo_audit_cta" /></div></section>
   </div></main>;
 }

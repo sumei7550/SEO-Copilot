@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Script from 'next/script';
 import { useEffect, useState } from 'react';
-import { GA_MEASUREMENT_ID, initializeAcceptedAnalytics, revokeAnalytics } from '@/lib/analytics';
+import { GA_MEASUREMENT_ID, initializeAcceptedAnalytics, revokeAnalytics, trackWebsite } from '@/lib/analytics';
 import { restoreAnalyticsConsent, saveAnalyticsConsent, type AnalyticsConsent } from '@/lib/analytics-consent';
 import { localizedPath, type Locale } from '@/lib/site';
 
@@ -51,8 +51,12 @@ export function AnalyticsConsentManager({ locale, onConsentChange }: { locale: L
   }, []);
 
   function choose(choice: Exclude<AnalyticsConsent, 'unset'>) {
+    const previous = consent;
     saveAnalyticsConsent(choice);
-    if (choice === 'accepted') initializeAcceptedAnalytics();
+    if (choice === 'accepted') {
+      initializeAcceptedAnalytics();
+      if (previous !== 'accepted') trackWebsite('web_analytics_consent_accepted', { locale });
+    }
     else revokeAnalytics();
     setConsent(choice);
     onConsentChange(choice);

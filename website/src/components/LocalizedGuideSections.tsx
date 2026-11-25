@@ -1,11 +1,11 @@
-import Link from 'next/link';
+import { TrackedContentLink } from './TrackedLinks';
 import { localizedPath, type Locale } from '@/lib/site';
 import { localizedGuides, type GuidePath } from '@/lib/localized-guides';
 
 function linkedText(text: string, locale: Locale) {
   return text.split(/(\[\[[^|\]]+\|[^\]]+\]\])/g).map((part, index) => {
     const match = /^\[\[([^|\]]+)\|([^\]]+)\]\]$/.exec(part);
-    return match ? <Link href={localizedPath(locale, match[1])} key={index}>{match[2]}</Link> : part;
+    return match ? <TrackedContentLink href={localizedPath(locale, match[1])} sourceSection="guide_related" locale={locale} key={index}>{match[2]}</TrackedContentLink> : part;
   });
 }
 

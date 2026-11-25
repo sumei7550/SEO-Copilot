@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { TrackedContentLink } from '@/components/TrackedLinks';
 import { StoreCta } from '@/components/StoreCta';
 import { pageMetadata } from '@/lib/site';
 
@@ -86,8 +86,8 @@ export default function MetaDescriptionChecker() {
 
     <section className="tool-guide-next" aria-labelledby="description-next">
       <h2 id="description-next">Check the page you are editing</h2>
-      <p>Install SEO Copilot in Chrome, open your page, and start a scan to check its current meta description. If the result also points to the document title, use the <Link href="/title-tag-checker/">title tag checker guide</Link>. For headings, images, canonical links, and other supported signals, see the <Link href="/on-page-seo-checker/">on-page SEO checker</Link>.</p>
-      <div className="actions"><StoreCta label="Add to Chrome" /></div>
+      <p>Install SEO Copilot in Chrome, open your page, and start a scan to check its current meta description. If the result also points to the document title, use the <TrackedContentLink sourceSection="guide_related" locale="en" href="/title-tag-checker/">title tag checker guide</TrackedContentLink>. For headings, images, canonical links, and other supported signals, see the <TrackedContentLink sourceSection="guide_related" locale="en" href="/on-page-seo-checker/">on-page SEO checker</TrackedContentLink>.</p>
+      <div className="actions"><StoreCta label="Add to Chrome" location="meta_description_checker_cta" /></div>
     </section>
   </div></main>;
 }

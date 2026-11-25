@@ -19,7 +19,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
   return <main className="pricing-page">
     <section className="pricing-hero"><div className="wrap pricing-hero-inner">
       <p className="eyebrow">{c.eyebrow}</p><h1>{c.hero}</h1><p className="pricing-lead">{c.intro}</p>
-      <div className="actions"><StoreCta label={c.install} /><Link className="button button-secondary" href={localizedPath(locale, 'features')}>{c.featuresLink}</Link></div>
+      <div className="actions"><StoreCta label={c.install} location="pricing_hero" /><Link className="button button-secondary" href={localizedPath(locale, 'features')}>{c.featuresLink}</Link></div>
     </div></section>
 
     <section className="section" aria-labelledby="pricing-plans"><div className="wrap">
@@ -28,7 +28,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
         <div className="pricing-card-top"><h3>{plan.name}</h3><span className={`pricing-status${plan.free ? ' pricing-status-live' : ''}`}>{plan.status}</span></div>
         <p className="pricing-card-description">{plan.description}</p>
         <ul className="pricing-feature-list">{plan.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-        {plan.free ? <StoreCta label={c.install} /> : <p className="pricing-pending">{c.pending}</p>}
+        {plan.free ? <StoreCta label={c.install} location="pricing_free_plan" /> : <p className="pricing-pending">{c.pending}</p>}
       </article>)}</div>
     </div></section>
 
@@ -49,7 +49,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
       <div className="pricing-faq">{c.faq.map(([question, answer]) => <article className="card" key={question}><h3>{question}</h3><p>{answer}</p></article>)}</div>
     </div></section>
 
-    <section className="section final-cta"><div className="wrap"><div className="band"><div><h2>{c.finalHeading}</h2><p>{c.finalBody}</p></div><StoreCta label={c.install} /></div>
+    <section className="section final-cta"><div className="wrap"><div className="band"><div><h2>{c.finalHeading}</h2><p>{c.finalBody}</p></div><StoreCta label={c.install} location="pricing_final" /></div>
       <nav className="pricing-related" aria-label={c.featuresLink}><Link href={localizedPath(locale, 'features')}>{c.featuresLink}</Link><Link href={localizedPath(locale, 'privacy')}>{c.privacyLink}</Link><Link href={localizedPath(locale, 'terms')}>{c.termsLink}</Link></nav>
     </div></section>
   </main>;

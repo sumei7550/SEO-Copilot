@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
+import { TrackedContentLink } from '@/components/TrackedLinks';
 import { StoreCta } from '@/components/StoreCta';
 import { pageMetadata } from '@/lib/site';
 
@@ -66,14 +66,14 @@ export default function Features() {
     <section aria-labelledby="feature-guides">
       <h2 id="feature-guides">Choose a focused guide</h2>
       <div className="features-guides">
-        <Link href="/seo-checker/">SEO Checker <span>Read a quick page report</span></Link>
-        <Link href="/on-page-seo-checker/">On-page SEO Checker <span>See supported signals</span></Link>
-        <Link href="/title-tag-checker/">Title Tag Checker <span>Investigate a title finding</span></Link>
-        <Link href="/meta-description-checker/">Meta Description Checker <span>Review description wording</span></Link>
+        <TrackedContentLink sourceSection="guide_related" locale="en" href="/seo-checker/">SEO Checker <span>Read a quick page report</span></TrackedContentLink>
+        <TrackedContentLink sourceSection="guide_related" locale="en" href="/on-page-seo-checker/">On-page SEO Checker <span>See supported signals</span></TrackedContentLink>
+        <TrackedContentLink sourceSection="guide_related" locale="en" href="/title-tag-checker/">Title Tag Checker <span>Investigate a title finding</span></TrackedContentLink>
+        <TrackedContentLink sourceSection="guide_related" locale="en" href="/meta-description-checker/">Meta Description Checker <span>Review description wording</span></TrackedContentLink>
       </div>
-      <p>For a longer review with manual verification and a record of changes, follow the <Link href="/seo-audit/">single-page SEO audit workflow</Link>.</p>
+      <p>For a longer review with manual verification and a record of changes, follow the <TrackedContentLink sourceSection="guide_related" locale="en" href="/seo-audit/">single-page SEO audit workflow</TrackedContentLink>.</p>
     </section>
 
-    <section className="tool-guide-next" aria-labelledby="feature-next"><h2 id="feature-next">Check the page in front of you</h2><p>Install SEO Copilot, open the page you want to review in Chrome, and start your first scan from the Side Panel.</p><div className="actions"><StoreCta label="Add to Chrome" /></div></section>
+    <section className="tool-guide-next" aria-labelledby="feature-next"><h2 id="feature-next">Check the page in front of you</h2><p>Install SEO Copilot, open the page you want to review in Chrome, and start your first scan from the Side Panel.</p><div className="actions"><StoreCta label="Add to Chrome" location="features_cta" /></div></section>
   </div></main>;
 }

@@ -7,6 +7,7 @@ import { previewResult } from './previewResult';
 import { scanActiveTab } from './scanActiveTab';
 import { getSnapshot, putSnapshot, startSnapshotScan } from './sessionSnapshot';
 import { PopupToolViews, type PageScanState, type PopupTool } from './PopupToolViews';
+import { trackExtension } from '../analytics';
 
 const tools: Array<{ id: PopupTool; label: string }> = [
   { id: 'content', label: 'Content' },
@@ -42,6 +43,8 @@ export function PopupApp() {
   const [helpOpen, setHelpOpen] = useState(false);
   const helpRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => { trackExtension('ext_popup_opened'); }, []);
+
   useEffect(() => {
     if (!helpOpen) return;
     const outside = (event: MouseEvent) => { if (!helpRef.current?.contains(event.target as Node)) setHelpOpen(false); };
@@ -51,7 +54,7 @@ export function PopupApp() {
     return () => { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', escape); };
   }, [helpOpen]);
 
-  const loadPageData = useCallback((target: chrome.tabs.Tab) => {
+  const loadPageData = useCallback((target: chrome.tabs.Tab, readSource: 'initial' | 'retry' | 'tab_change' = 'initial') => {
     if (!target.id || !target.url || !permissionPattern(target.url)) return;
     const tabId = target.id;
     const url = target.url;
@@ -65,6 +68,7 @@ export function PopupApp() {
         if (cached.ok && cached.result) {
           setScanGeneration(cached.generation);
           setScanState({ status: 'ready', result: cached.result });
+          trackExtension('ext_popup_page_read_completed', { read_source: readSource, result_source: 'cache' });
           return;
         }
         const started = await startSnapshotScan(tabId, url);
@@ -73,7 +77,10 @@ export function PopupApp() {
         const owner = await chrome.tabs.get(tabId);
         if (version !== scanVersion.current || owner.url !== url || owner.status === 'loading'
           || !response.ok || !response.result || response.result.page.url !== url) {
-          if (version === scanVersion.current) setScanState({ status: 'error', message: 'Could not scan this page. Try again.' });
+          if (version === scanVersion.current) {
+            setScanState({ status: 'error', message: 'Could not scan this page. Try again.' });
+            trackExtension('ext_popup_page_read_failed', { read_source: readSource, error_code: 'scan_failed' });
+          }
           return;
         }
         if (started.ok && Number.isInteger(started.generation)) {
@@ -81,18 +88,23 @@ export function PopupApp() {
           if (version !== scanVersion.current) return;
           if (!published.ok && published.reason === 'stale') {
             setScanState({ status: 'error', message: 'Page changed during the scan. Try again.' });
+            trackExtension('ext_popup_page_read_failed', { read_source: readSource, error_code: 'page_changed' });
             return;
           }
           setScanGeneration(started.generation);
         }
         setScanState({ status: 'ready', result: response.result });
+        trackExtension('ext_popup_page_read_completed', { read_source: readSource, result_source: 'live' });
       } catch {
-        if (version === scanVersion.current) setScanState({ status: 'error', message: 'Could not scan this page. Try again.' });
+        if (version === scanVersion.current) {
+          setScanState({ status: 'error', message: 'Could not scan this page. Try again.' });
+          trackExtension('ext_popup_page_read_failed', { read_source: readSource, error_code: 'scan_failed' });
+        }
       }
     })();
   }, []);
 
-  const read = useCallback((target: chrome.tabs.Tab) => {
+  const read = useCallback((target: chrome.tabs.Tab, readSource: 'initial' | 'retry' | 'tab_change' = 'initial') => {
     if (!target.id) return;
     const url = target.url ?? '';
     const request = states.current.begin(target.id, url);
@@ -103,10 +115,17 @@ export function PopupApp() {
         const data = await readActiveTabMetadata(target);
         const owner = await chrome.tabs.get(target.id!);
         if (owner.url === url && owner.status !== 'loading') {
-          if (states.current.complete(target.id!, url, request.generation, request.requestId, data)) loadPageData(owner);
-        } else states.current.fail(target.id!, url, request.generation, request.requestId, 'read-failed');
+          if (states.current.complete(target.id!, url, request.generation, request.requestId, data)
+            && activeTabId.current === target.id && activeTabUrl.current === url) loadPageData(owner, readSource);
+        } else if (states.current.fail(target.id!, url, request.generation, request.requestId, 'read-failed')) {
+          if (activeTabId.current === target.id && activeTabUrl.current === url) trackExtension('ext_popup_page_read_failed', { read_source: readSource, error_code: 'page_changed' });
+        }
       } catch (error) {
-        states.current.fail(target.id!, url, request.generation, request.requestId, error instanceof MetadataReadError ? error.kind : 'read-failed');
+        const code = error instanceof MetadataReadError ? error.kind : 'read-failed';
+        if (states.current.fail(target.id!, url, request.generation, request.requestId, code)
+          && activeTabId.current === target.id && activeTabUrl.current === url) {
+          trackExtension('ext_popup_page_read_failed', { read_source: readSource, error_code: code });
+        }
         if (activeTabId.current === target.id && activeTabUrl.current === url) setScanState({ status: 'error', message: error instanceof MetadataReadError && error.kind === 'access-needed' ? 'Page access needed.' : 'Could not scan this page.' });
       }
       if (activeTabId.current === target.id && activeTabUrl.current === url) setMetadata(states.current.peek(target.id!, url));
@@ -140,7 +159,7 @@ export function PopupApp() {
       }
       setTab({ ...updatedTab, url });
       setMetadata(states.current.peek(tabId, url));
-      if (updatedTab.status === 'complete') read(updatedTab);
+      if (updatedTab.status === 'complete') read(updatedTab, 'tab_change');
     };
     chrome.tabs.onUpdated.addListener(updated);
     const activated = () => {
@@ -153,7 +172,7 @@ export function PopupApp() {
         activeTabUrl.current = current.url ?? '';
         setTab(current);
         setMetadata(current.id ? states.current.peek(current.id, current.url ?? '') : { status: 'idle', url: '', generation: 0 });
-        if (current.status !== 'loading') read(current);
+        if (current.status !== 'loading') read(current, 'tab_change');
       });
     };
     chrome.tabs.onActivated?.addListener(activated);
@@ -166,8 +185,10 @@ export function PopupApp() {
 
   const openAudit = (category?: 'images' | 'content', issueIds?: string[]) => {
     if (!tab?.id || !tab.windowId || !tab.url || opening.current || !permissionPattern(tab.url)) return;
+    const eventProps = { source: category ? 'issue' : 'footer', category: category ?? 'all', ...(issueIds?.[0] ? { issue_type: issueIds[0] } : {}) };
     if (issueIds?.length && (scanState.status !== 'ready' || !scanState.result || scanState.result.page.url !== tab.url || !Number.isInteger(scanGeneration))) {
       setOpenError('This issue is no longer available in the current scan. Rescan the page and try again.');
+      trackExtension('ext_popup_audit_open_failed', { ...eventProps, error_code: 'stale_issue' });
       return;
     }
     opening.current = true;
@@ -188,14 +209,17 @@ export function PopupApp() {
         opening.current = false;
         setOpeningPanel(false);
         setOpenError(queueResult?.error ?? 'This issue is no longer available in the current scan. Rescan the page and try again.');
+        trackExtension('ext_popup_audit_open_failed', { ...eventProps, error_code: 'intent_queue_failed' });
         return;
       }
+      trackExtension('ext_popup_audit_opened', eventProps);
       window.close();
     }).catch(() => {
       void chrome.runtime.sendMessage({ type: 'CANCEL_AUDIT_INTENT', intent }).catch(() => {});
       opening.current = false;
       setOpeningPanel(false);
       setOpenError('Could not open SEO Audit. Try again.');
+      trackExtension('ext_popup_audit_open_failed', { ...eventProps, error_code: 'open_failed' });
     });
   };
 
@@ -203,12 +227,17 @@ export function PopupApp() {
     const current = tab;
     const pattern = permissionPattern(current?.url ?? '');
     if (!current?.id || !pattern) return Promise.reject(new Error('unscannable-tab'));
+    trackExtension('ext_popup_access_requested');
     // The request starts directly in the Metadata card button's click gesture.
     return requestSiteAccess(pattern).then(async () => {
       const owner = await chrome.tabs.get(current.id!);
       if (owner.url !== current.url || owner.status === 'loading') throw new Error('page-changed');
       states.current.invalidate(current.id!, current.url!);
-      read(owner);
+      read(owner, 'retry');
+      trackExtension('ext_popup_access_resolved', { result: 'granted' });
+    }).catch((error: unknown) => {
+      trackExtension('ext_popup_access_resolved', { result: error instanceof Error && error.message === 'site-permission-denied' ? 'denied' : 'error' });
+      throw error;
     });
   };
 
@@ -241,12 +270,12 @@ export function PopupApp() {
           const issueCount = item.id === 'images'
             ? new Set(toolIssues.map((issue) => imageAltIssueIds.has(issue.id) ? 'image-alt' : issue.id)).size
             : toolIssues.length;
-          return <button type="button" role="tab" key={item.id} aria-selected={tool === item.id} onClick={() => { setTool(item.id); setHelpOpen(false); }}><span>{item.label}</span>{issueCount > 0 ? <span className={`inspector-nav-count${item.id === 'indexability' && toolIssues.some((issue) => issue.id === 'TECH_001') ? ' is-critical' : ''}`} aria-label={`${issueCount} ${item.label.toLowerCase()} issues`}>{issueCount}</span> : null}</button>;
+          return <button type="button" role="tab" key={item.id} aria-selected={tool === item.id} onClick={() => { if (tool !== item.id) trackExtension('ext_popup_tool_selected', { tool: item.id }); setTool(item.id); setHelpOpen(false); }}><span>{item.label}</span>{issueCount > 0 ? <span className={`inspector-nav-count${item.id === 'indexability' && toolIssues.some((issue) => issue.id === 'TECH_001') ? ' is-critical' : ''}`} aria-label={`${issueCount} ${item.label.toLowerCase()} issues`}>{issueCount}</span> : null}</button>;
         })}</nav>
       </aside>
       <div className="inspector-right">
         <header className="inspector-right-header"><h2>{tools.find((item) => item.id === tool)?.label}{structuredFormats.length === 1 ? <span className="inspector-header-schema-format">{structuredFormats[0]}</span> : null}{tool === 'images' && scanState.status === 'ready' && scanState.result ? <span className="inspector-header-count" aria-label={`${scanState.result.page.images.length}${scanState.result.page.imageLimitReached ? ' or more' : ''} reportable images`}>{scanState.result.page.images.length}{scanState.result.page.imageLimitReached ? '+' : ''}</span> : null}</h2><div className="inspector-header-actions" aria-label="Page actions"><span className={`inspector-page-state ${status === 'Current page' ? '' : status === 'Scanning…' ? 'is-busy' : 'is-error'}`}>{status}</span></div></header>
-        <div className="inspector-tool-panel" role="tabpanel" aria-label={tools.find((item) => item.id === tool)?.label}><PopupToolViews tool={tool} metadata={metadata} scan={scanState} scanGeneration={scanGeneration} tabId={tab?.id} onRetry={() => { if (tab) loadPageData(tab); }} onRequestAccess={requestMetadataAccess} onOpenImageAudit={(ids) => openAudit('images', ids)} onOpenContentAudit={(ids) => openAudit('content', ids)} /></div>
+        <div className="inspector-tool-panel" role="tabpanel" aria-label={tools.find((item) => item.id === tool)?.label}><PopupToolViews tool={tool} metadata={metadata} scan={scanState} scanGeneration={scanGeneration} tabId={tab?.id} onRetry={() => { if (tab) loadPageData(tab, 'retry'); }} onRequestAccess={requestMetadataAccess} onOpenImageAudit={(ids) => openAudit('images', ids)} onOpenContentAudit={(ids) => openAudit('content', ids)} /></div>
       </div>
     </div>
     <footer className="inspector-footer"><button type="button" className="primary-button popup-audit-button" onClick={() => openAudit()} disabled={!tab?.id || restricted || openingPanel}>{openingPanel ? 'Opening SEO Audit…' : <>Open SEO Audit <span aria-hidden="true">→</span></>}</button>{openError ? <p className="popup-open-error" role="alert">{openError}</p> : null}</footer>

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { trackExtension } from '../analytics';
 import type { MetadataState } from '../popup/perTabMetadataState';
 import { METADATA_LENGTH_LIMITS, metadataLengthStatus, type MetadataLengthField } from '../rules/metadataLength';
 
@@ -136,6 +137,7 @@ export function QuickMetadataCard({ state, onRequestAccess, onOpenContentAudit, 
   const copy = async (field: Field, value: string) => {
     try {
       await navigator.clipboard.writeText(value);
+      trackExtension('ext_popup_content_copied', { field });
       clearTimeout(copyTimer.current);
       setCopiedField(field);
       copyTimer.current = setTimeout(() => setCopiedField(null), 1800);

@@ -4,7 +4,7 @@ import mixpanel from 'mixpanel-browser';
 import { isAnalyticsAllowed } from './analytics-consent';
 
 export const GA_MEASUREMENT_ID = 'G-TQQPS72SVT';
-export type WebsiteEvent = 'web_extension_install_clicked' | 'web_navigation_clicked' | 'web_language_changed' | 'web_support_clicked' | 'pricing_page_view';
+export type WebsiteEvent = 'web_extension_install_clicked' | 'web_navigation_clicked' | 'web_language_changed' | 'web_support_clicked' | 'web_content_link_clicked' | 'web_analytics_consent_accepted' | 'pricing_page_view';
 
 declare global {
   interface Window {

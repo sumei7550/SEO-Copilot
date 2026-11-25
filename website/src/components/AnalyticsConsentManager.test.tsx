@@ -3,7 +3,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnalyticsConsentManager } from './AnalyticsConsentManager';
-import { initializeAcceptedAnalytics, revokeAnalytics } from '@/lib/analytics';
+import { initializeAcceptedAnalytics, revokeAnalytics, trackWebsite } from '@/lib/analytics';
 
 vi.mock('next/script', () => ({
   default: () => <script data-testid="consent-gated-ga4" />,
@@ -12,6 +12,7 @@ vi.mock('@/lib/analytics', () => ({
   GA_MEASUREMENT_ID: 'G-TQQPS72SVT',
   initializeAcceptedAnalytics: vi.fn(),
   revokeAnalytics: vi.fn(),
+  trackWebsite: vi.fn(),
 }));
 
 describe('AnalyticsConsentManager', () => {
@@ -37,17 +38,20 @@ describe('AnalyticsConsentManager', () => {
     expect(window.localStorage.getItem('seo_copilot_analytics_consent')).toBe('rejected');
     expect(host.querySelector('[data-testid="consent-gated-ga4"]')).toBeNull();
     expect(revokeAnalytics).toHaveBeenCalled();
+    expect(trackWebsite).not.toHaveBeenCalled();
 
     act(() => (Array.from(host.querySelectorAll('button')).find(b => b.textContent === 'Settings') as HTMLButtonElement).click());
     act(() => (Array.from(host.querySelectorAll('button')).find(b => b.textContent === 'Accept analytics') as HTMLButtonElement).click());
     expect(window.localStorage.getItem('seo_copilot_analytics_consent')).toBe('accepted');
     expect(host.querySelector('[data-testid="consent-gated-ga4"]')).not.toBeNull();
     expect(initializeAcceptedAnalytics).toHaveBeenCalledOnce();
+    expect(trackWebsite).toHaveBeenCalledWith('web_analytics_consent_accepted', { locale: 'en' });
 
     act(() => root.unmount());
     root = createRoot(host);
     act(() => root.render(<AnalyticsConsentManager locale="de" onConsentChange={onConsentChange} />));
     expect(host.querySelector('[data-testid="consent-gated-ga4"]')).not.toBeNull();
     expect(host.textContent).toContain('Einstellungen');
+    expect(trackWebsite).toHaveBeenCalledOnce();
   });
 });

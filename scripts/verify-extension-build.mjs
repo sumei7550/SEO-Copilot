@@ -5,6 +5,8 @@ import { Script } from 'node:vm';
 const root = resolve(import.meta.dirname, '..');
 const contentScript = readFileSync(resolve(root, 'dist/content.js'), 'utf8');
 const manifest = JSON.parse(readFileSync(resolve(root, 'dist/manifest.json'), 'utf8'));
+const sourceManifest = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'));
+const packageVersion = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
 
 try {
   new Script(contentScript, { filename: resolve(root, 'dist/content.js') });
@@ -37,8 +39,8 @@ if (manifest.background?.service_worker && manifest.background.type !== 'module'
   }
 }
 
-if (manifest.version !== '1.4.0') {
-  throw new Error(`Expected release version 1.4.0, received ${manifest.version}.`);
+if (manifest.version !== packageVersion || sourceManifest.version !== packageVersion) {
+  throw new Error(`Version mismatch: package ${packageVersion}, source manifest ${sourceManifest.version}, built manifest ${manifest.version}.`);
 }
 
 const permissions = [...(manifest.permissions ?? [])].sort().join(',');
@@ -84,4 +86,4 @@ if (existsSync(masterIcon)) {
   rmSync(masterIcon);
 }
 
-console.log('Extension build verified: V1.4.0, minimal permissions, self-contained content script, and valid Manifest V3 manifest.');
+console.log(`Extension build verified: V${manifest.version}, minimal permissions, self-contained content script, and valid Manifest V3 manifest.`);

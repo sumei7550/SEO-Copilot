@@ -6,6 +6,9 @@ import { PopupApp } from './PopupApp';
 import { previewResult } from './previewResult';
 import { analyzePage } from '../analyzer/pageAnalyzer';
 import { evaluateRules, seoRules } from '../rules/seoRules';
+import { trackExtension } from '../analytics';
+
+vi.mock('../analytics', () => ({ trackExtension: vi.fn() }));
 
 const url = 'https://example.com/';
 let container: HTMLDivElement;
@@ -18,6 +21,7 @@ let openPanel: ReturnType<typeof vi.fn>;
 async function flush() { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); }); }
 
 beforeEach(() => {
+  vi.clearAllMocks();
   (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   tab = { id: 3, windowId: 2, url, status: 'complete' } as chrome.tabs.Tab;
   executeScript = vi.fn().mockResolvedValue([{ frameId: 0, result: { title: 'Page title', metaDescription: 'Page description', url } }]);
@@ -236,6 +240,7 @@ describe('Quick Metadata Popup', () => {
     expect(openPanel).toHaveBeenCalledWith({ windowId: 2 });
     expect(chrome.tabs.sendMessage).toHaveBeenCalledOnce();
     expect(chrome.permissions.request).not.toHaveBeenCalled();
+    expect(trackExtension).toHaveBeenCalledWith('ext_popup_audit_opened', { source: 'footer', category: 'all' });
   });
 
   it('opens the Images audit from image repair guidance', async () => {
@@ -299,6 +304,9 @@ describe('Quick Metadata Popup', () => {
     }
     expect(chrome.tabs.sendMessage).toHaveBeenCalledOnce();
     expect(openPanel).not.toHaveBeenCalled();
+    expect(trackExtension).toHaveBeenCalledWith('ext_popup_opened');
+    expect(trackExtension).toHaveBeenCalledWith('ext_popup_page_read_completed', { read_source: 'initial', result_source: 'live' });
+    expect(vi.mocked(trackExtension).mock.calls.filter(([event]) => event === 'ext_popup_tool_selected')).toHaveLength(5);
   });
 
   it('opens and dismisses help without changing the active tool', async () => {

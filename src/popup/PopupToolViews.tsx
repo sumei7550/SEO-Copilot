@@ -8,6 +8,7 @@ import { getImageStatusState, getSnapshot, putImageCooldowns, putImageStatusStat
 import { checkImageUrls, type ImageUrlCheck } from './checkImageUrls';
 import { imageCooldownUntil, imageStatusKind, imageStatusSource, normalizeImageStatusUrl, restoreFreshImageStatuses } from './imageStatusUtils';
 import { inspectIndexability, type IndexabilitySignals } from './inspectIndexability';
+import { trackExtension } from '../analytics';
 
 export type PopupTool = 'content' | 'indexability' | 'structured' | 'images' | 'social' | 'links';
 export type PageScanState = { status: 'idle' | 'scanning' | 'ready' | 'error'; result?: SeoResult; message?: string };
@@ -352,6 +353,7 @@ export function PopupToolViews({ tool, metadata, scan, tabId, scanGeneration, on
   const copy = async (target: string, value: string, fallback = false) => {
     try {
       await navigator.clipboard.writeText(value);
+      trackExtension('ext_popup_content_copied', { field: target });
       setFeedback({ target, text: target === 'headings' ? `All ${page?.headings.length ?? 0} headings copied as TSV` : 'Copied', failed: false });
     } catch {
       setFeedback({ target, text: fallback ? target === 'headings' ? 'Copy failed. Select the complete TSV below and copy manually.' : 'Copy failed. Select the full URL below and copy manually.' : 'Copy failed. Select the text and copy it manually.', failed: true, fallback: fallback ? value : undefined });
@@ -474,6 +476,8 @@ export function PopupToolViews({ tool, metadata, scan, tabId, scanGeneration, on
     }
     if (run === imageStatusRun.current) {
       if (committed) setImageStatuses(results);
+      const checkedCount = entries.filter(({ key }) => typeof results[key]?.code === 'number').length;
+      trackExtension('ext_image_status_refreshed', { image_count: entries.length, checked_count: checkedCount, status: !committed ? 'failed' : checkedCount === entries.length ? 'success' : 'partial' });
       setImageStatusProgress(undefined);
       setImageRefreshingKeys([]);
       setImageStatusReady(true);
@@ -617,11 +621,12 @@ export function PopupToolViews({ tool, metadata, scan, tabId, scanGeneration, on
     const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}-${pad(now.getHours())}-${pad(now.getMinutes())}`;
     anchor.download = `Images-${host}-${timestamp}.csv`;
     anchor.click();
+    trackExtension('ext_images_exported', { image_count: images.length });
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const imageToolbar = <div className="inspector-image-toolbar">
-    <ImageFilterMenu label="Alt text" value={imageAltFilter} onChange={(value) => setImageAltFilter(value as typeof imageAltFilter)} options={[{ value: 'all', label: 'All', count: images.length }, { value: 'not-empty', label: 'Not empty', count: altNotEmpty }, { value: 'empty', label: 'Empty', count: altEmpty }]} />
-    {imageStatusReady ? <ImageFilterMenu label="Status" value={imageStatusFilter} onChange={(value) => setImageStatusFilter(value as typeof imageStatusFilter)} options={[{ value: 'all', label: 'All', count: images.length }, { value: 'ok', label: 'Ok', count: statusCounts.ok }, { value: 'broken', label: 'Broken', count: statusCounts.broken }, { value: 'unchecked', label: 'Not checked', count: statusCounts.unchecked }]} /> : null}
+    <ImageFilterMenu label="Alt text" value={imageAltFilter} onChange={(value) => { if (value !== imageAltFilter) trackExtension('ext_image_filter_changed', { filter: 'alt_text', value }); setImageAltFilter(value as typeof imageAltFilter); }} options={[{ value: 'all', label: 'All', count: images.length }, { value: 'not-empty', label: 'Not empty', count: altNotEmpty }, { value: 'empty', label: 'Empty', count: altEmpty }]} />
+    {imageStatusReady ? <ImageFilterMenu label="Status" value={imageStatusFilter} onChange={(value) => { if (value !== imageStatusFilter) trackExtension('ext_image_filter_changed', { filter: 'status', value }); setImageStatusFilter(value as typeof imageStatusFilter); }} options={[{ value: 'all', label: 'All', count: images.length }, { value: 'ok', label: 'Ok', count: statusCounts.ok }, { value: 'broken', label: 'Broken', count: statusCounts.broken }, { value: 'unchecked', label: 'Not checked', count: statusCounts.unchecked }]} /> : null}
     <button type="button" className={`inspector-refresh-button ${imageStatusReady ? '' : 'is-initial'} ${imageStatusProgress ? 'is-loading' : ''}`} aria-label="Refresh image statuses" disabled={!filteredImages.length || Boolean(imageStatusProgress)} onClick={() => void refreshImageStatuses(filteredImages)}>{imageStatusProgress ? <span className="inspector-spinner" aria-hidden="true" /> : <svg className="inspector-refresh-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.8 7.2A6 6 0 1 0 15 10" /><path d="M14.8 3.5v3.7h-3.7" /></svg>}{imageStatusReady ? null : 'Status'}</button>
     {imageStatusProgress ? <span className="inspector-image-progress-count" role="status" aria-label={`Checking image statuses: ${imageStatusProgress.done} of ${imageStatusProgress.total}`}>{imageStatusProgress.done} of {imageStatusProgress.total}</span> : null}
     <button type="button" className="inspector-outline inspector-image-export" aria-label="Export images as CSV" onClick={exportImages} disabled={!images.length}><svg className="inspector-image-export-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1h7l4 4v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1Z" /><path fill="#fff" d="M7 5.5h2v4h1.5L8 12 5.5 9.5H7z" /></svg>Export</button>
