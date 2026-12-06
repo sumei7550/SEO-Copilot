@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/sync-i18n-fallback.mjs && vite",
     "build": "node scripts/sync-i18n-fallback.mjs && tsc -b && vite build && vite build --config vite.content.config.ts && node scripts/verify-extension-build.mjs",
+    "build:sandbox": "node scripts/build-sandbox.mjs",
     "test": "vitest run --exclude website/**",
     "backend:build": "tsc -p server/tsconfig.json",
     "backend:start": "node server-dist/index.js",
