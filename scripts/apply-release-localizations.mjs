@@ -52,4 +52,4 @@ for (const [locale, messages] of Object.entries(translations)) {
   writeFileSync(path, `${JSON.stringify(catalog, null, 2)}\n`, 'utf8');
 }
 
-console.log(`Applied V1.3.0 translations to ${Object.keys(translations).length} locale catalogs.`);
+console.log(`Applied V1.4.0 translations to ${Object.keys(translations).length} locale catalogs.`);
