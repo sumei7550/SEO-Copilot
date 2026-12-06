@@ -1,6 +1,6 @@
 ## 当前交接状态（2026-11-15，1.4 开发快照）
 
-当前开发分支为 `main`，仓库配置版本仍为 `1.3.1`。以下内容是 1.4 候选功能的可继续开发快照，**不是已发布版本**。本节优先于下方历史记录，以及 `docs/planning/SEO_COPILOT_1.4.0_IMPLEMENTATION_PLAN.md` 中后来已被用户逐项调整的旧范围描述。
+当前开发分支为 `main`，仓库配置版本为 `1.4.0`，与商店发布版本对齐。以下内容是 1.4.0 的本地可继续开发快照；正式商店审核、发布包和线上行为仍以商店后台为准。本节优先于下方历史记录，以及 `docs/planning/SEO_COPILOT_1.4.0_IMPLEMENTATION_PLAN.md` 中后来已被用户逐项调整的旧范围描述。
 
 最新验证：`npm test` 为 **33 个测试文件、222 项测试通过**；`npm run build`（i18n fallback 同步、TypeScript、两次 Vite 构建、Manifest V3 产物校验）通过；`git diff --check` 无空白错误。此前 `docs/testing/` 中的较早测试数字不代表当前代码。
 
@@ -20,7 +20,7 @@
 1. Structured data 是标记采集与树形展示，不是完整 RDFa/Microdata 规范解析器，也没有执行 Google Rich Results 或 Schema Validator 外部验证。大规模 RDFa（大量重复实例）、深层混合结构和异常数据仍需真实网站人工复核。
 2. Social tags 与 Outgoing links 仍是后续能力；SEO Metrics、Keyword Research 只进入产品后续规划，当前版本没有增加入口，也不能替代底部 SEO Audit。
 3. 正式 Chrome 原生 Popup、权限拒绝/允许、同 URL 刷新、跨 Tab 快照、Extension Reload、图片跨域状态请求和 AI 后端仍需按 [人工验收清单](docs/testing/SEO_COPILOT_1.4.0_MANUAL_CHROME_ACCEPTANCE.md) 复核。清单中的旧宽度、旧截图和旧哈希应以当前构建为准。
-4. 通过手工验收后，再统一确定 1.4 版本号、商店文案和发布产物。不要把当前 `1.3.1` Manifest 开发构建当作 1.4 正式版。
+4. 如需发布后续修复版本，再按商店后台递增版本号；当前 `1.4.0` 是与商店对齐的本地构建基线。
 
 ### 换电脑继续开发
 
@@ -31,7 +31,7 @@
 5. 打开 `chrome://extensions/`，启用开发者模式，选择“加载已解压的扩展程序”，加载仓库的 `dist` 目录。
 6. 优先阅读本文件顶部、[1.4 实施验证记录](docs/testing/SEO_COPILOT_1.4.0_IMPLEMENTATION_VERIFICATION.md)和[人工验收清单](docs/testing/SEO_COPILOT_1.4.0_MANUAL_CHROME_ACCEPTANCE.md)。不要依据下方历史记录回退当前产品结构。
 
-本地旧发布包 `seo-copilot-v1.1.1.zip` 不属于本次源码快照，不应加入提交。相关设计、研究、原型和早期验证记录位于 `docs/planning/`、`docs/prototypes/`、`docs/research/`、`docs/testing/`；当前代码状态及本节最新用户反馈优先。
+本地旧发布包 `seo-copilot-v1.1.1.zip` 和此前生成的 `release/seo-copilot-v1.3.1-latest.zip` 不属于当前 1.4.0 包，不应加入提交。相关设计、研究、原型和早期验证记录位于 `docs/planning/`、`docs/prototypes/`、`docs/research/`、`docs/testing/`；当前代码状态及本节最新用户反馈优先。
 
 ---
 
